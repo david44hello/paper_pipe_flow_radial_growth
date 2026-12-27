@@ -1,0 +1,449 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={Radial Velocity in Linearized Pipe Flow Can Grow by the Cube Root of the Reynolds Number at Prescribed Times},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[Radial growth in pipe flow]{Radial Velocity in Linearized Pipe Flow Can Grow by the Cube Root of the Reynolds Number at Prescribed Times}
+\author{Dave Goel}
+\subjclass[2020]{Primary 76E05; Secondary 35Q30, 76D05, 35B35}
+\keywords{Hagen--Poiseuille flow, pipe flow, transient growth, Orr mechanism, lift-up, linearized Navier--Stokes equations, hydrodynamic stability}
+
+\newcommand{\dd}{\,dr}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\e}{\mathrm e}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Rey}{\mathrm{Re}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\pair}[2]{[#1,#2]}
+\newcommand{\D}{D_k}
+\newcommand{\Hk}{\mathcal H_k}
+\newcommand{\Vk}{\mathcal V_k}
+\newcommand{\Lp}{L^2_r}
+\newcommand{\Kt}{\mathcal K}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25672146}{December 27, 2026, 01:15 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/WGDCS.SSWPH}{mathpreprints.org/WGDCS.SSWPH}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We study small disturbances of laminar flow in a circular pipe with no-slip walls at high Reynolds number $\mathrm{Re}$.
+For every fixed nonzero axial frequency and every fixed $a>0$ we construct axisymmetric initial disturbances without swirl, of unit $L^2$ norm, for which the radial velocity of the linearized flow has $L^2$ norm at least $c\mathrm{Re}^{1/3}$ at time $a\mathrm{Re}^{1/3}$, for all sufficiently large $\mathrm{Re}$ and with $c>0$ independent of $\mathrm{Re}$.
+This disproves the bound on the radial velocity, uniform in the Reynolds number, that we conjectured in an earlier paper. The bound conjectured there for the full velocity remains open.
+For each axial frequency $k$ we test $\mathrm{i}k$ times the azimuthal vorticity amplitude against a fixed smooth function supported away from the axis and the wall. We compute the leading term of the operator norm of this observation, and for oscillatory initial data we expand it to arbitrary order.
+The estimates are uniform on compact sets of nonzero axial frequencies and give examples of finite energy in an infinite pipe.
+The growth comes from the classical Orr mechanism, in which the shear undoes an initial tilt of the disturbance.
+The proof tests the vorticity equation in the interior of the pipe against localized solutions of the adjoint problem, and it needs no boundary condition for the vorticity.
+For comparison, we give a short proof that, by the classical lift-up effect, solutions of the full nonlinear equations that do not depend on the axial variable can make an excursion of fixed $L^2$ size from smooth data of size $C/\mathrm{Re}$ and then decay.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/WGDCS.SSWPH}{mathpreprints.org/WGDCS.SSWPH} and \href{https://github.com/david44hello/paper_pipe_flow_radial_growth/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-27, 01:15 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25672146}{doi:10.5281/zenodo.25672146} (latest \href{https://doi.org/10.5281/zenodo.25672145}{25672145}) \textperiodcentered{} \href{https://github.com/david44hello/paper_pipe_flow_radial_growth/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction and results}\label{sec:intro}
+
+For each fixed axial period, laminar flow in a circular pipe is linearly stable at sufficiently high Reynolds number \cite[Theorem~1.1]{CWZ}, but
+a small disturbance can grow for a long time before it decays. How large can its radial velocity become?
+In an earlier paper \cite[Conjecture~6.2]{Goel} we conjectured that, for disturbances of zero axial mean, it stays below
+a constant multiple of the initial velocity, uniformly in the Reynolds number $\Rey$. We show that this is false.
+For every fixed $a>0$ and every fixed nonzero axial frequency there are axisymmetric initial disturbances
+without swirl, of unit $L^2$ norm, whose radial velocity at time $a\Rey^{1/3}$ has $L^2$ norm at least $c\Rey^{1/3}$
+(Corollary~\ref{gain}). Here $c>0$ does not depend on $\Rey$. We do not prove a matching upper bound for the whole radial velocity.
+Theorem~\ref{main} is sharp for a class of interior observations: it gives the leading term of the norm of the functional that tests $\ii k$ times the azimuthal vorticity amplitude at axial frequency $k$ against a fixed
+smooth function supported away from the axis and the wall. The mechanism is the classical one of Orr, in which
+the shear undoes an initial tilt of the disturbance. See \cite[\S1.2.1]{BGM} for its description in Couette flow.
+
+Let $\mathbb D$ be the open unit disk, $x=(x_1,x_2)\in\mathbb D$,
+$r=|x|$, and $z$ the axial coordinate, periodic of period $L>0$ or
+in $\R$. The velocity $V(r)e_z$, $V=1-r^2$, is driven by the constant
+pressure gradient $-4\nu e_z$, with $\nu=\Rey^{-1}$. Its linearization is
+\begin{equation}\label{lin}
+ u_t+V\partial_z u-2r u_r e_z+\nabla p=\nu\Delta u,\qquad
+ \nabla\cdot u=0,\qquad u|_{r=1}=0 ,
+\end{equation}
+where $u_r=u\cdot e_r$ is the radial component and $u_t$ the time derivative.
+In the periodic case $p$ is periodic. Write $S_\nu(t)$ for the evolution
+on solenoidal $L^2$ with zero normal trace.
+
+Schmid and Henningson \cite{SH} found numerically that streamwise
+rolls of angular order one give the largest transient energy gain.
+For angular order one and axial wave number one, Meseguer and
+Trefethen \cite[(35), Fig.~6 and Table~2]{MT} reported numerical
+$\Rey^{1/3}$ scaling for both the peak full velocity norm amplification
+and the time of the peak. We prove a lower bound for the radial
+velocity at prescribed times in angular order zero.
+An axisymmetric mode with no swirl and axial frequency $k\ne0$ has the form
+\begin{equation}\label{mode}
+ u=\e^{\ii kz}(R(r)e_r+Z(r)e_z),\qquad
+ Z=-\frac{R'+R/r}{\ii k}.
+\end{equation}
+Here $k\in(2\pi/L)\mathbb Z$ in a periodic pipe. On the line we use the
+unitary Fourier transform in $z$. For each frequency omit the common
+angular and axial normalization factors. Use the measure $r\dd$ on
+$(0,1)$ for $\Lp$, and write $\pair{f}{g}=\int_0^1 fg\,r\dd$ for the
+\emph{bilinear} pairing. Define
+\[
+ B=kV,\qquad \D=\partial_r^2+r^{-1}\partial_r-r^{-2}-k^2,\qquad
+ \norm{f}_{\Vk}^2=\int_0^1 \bigl(|f'|^2+(r^{-2}+k^2)|f|^2\bigr)r\dd .
+\]
+The space $\Vk$ is the form closure of $C^\infty_c(0,1)$.
+The modal kinetic space $\Hk$ is the completion of \eqref{mode} with
+$R\in C^\infty_c(0,1)$ in the norm
+\begin{equation}\label{kin}
+ \norm{u}_{\Hk}^2=\norm{R}_{\Lp}^2+\norm{Z}_{\Lp}^2
+ =|k|^{-2}\norm{R}_{\Vk}^2 .
+\end{equation}
+The last identity follows by integration of $(|R|^2)'$. Smooth mode
+fields satisfying the normal condition belong to this closure by cutoff,
+since $R=O(r)$ at the axis and $R(1)=0$.
+The class \eqref{mode} is invariant under $S_\nu(t)$, since \eqref{lin} commutes with axial translations, rotations about the pipe
+axis and reflections in meridional planes.
+
+Put $h=\nu^{1/3}$ and $T=a/h$. For $\psi\in C^\infty_c(0,1)$ let
+$J_{\nu,k,a,\psi}$ be the linear functional $u(0)\mapsto\pair{R(T)}{\D\psi}$ on $\Hk$, where $R(T)$ is the radial amplitude of $S_\nu(T)u(0)$, and let
+$\norm{\cdot}_{\Hk^*}$ be the dual norm. Since $\pair{R}{\D\psi}=\pair{\D R}{\psi}$ and $\D R$ is $\ii k$ times the amplitude of the azimuthal vorticity,
+this functional tests the vorticity against $\psi$.
+For fixed tests and amplitudes the estimates as $\nu\downarrow0$
+are uniform for $k$ in a compact set
+$\Kt\subset\R\setminus\{0\}$ and $a$ in a compact subinterval of $(0,\infty)$.
+
+\begin{theorem}\label{main}
+Let $\psi\in C^\infty_c(0,1)$. As $\nu\downarrow0$, uniformly for $k\in\Kt$ and $a$ in a compact subinterval of $(0,\infty)$,
+\begin{equation}\label{sharp}
+ h\,\norm{J_{\nu,k,a,\psi}}_{\Hk^*}
+ = |k|a\,\norm{B'\e^{-a^3(B')^2/3}\psi}_{\Lp}+O(h).
+\end{equation}
+For $\chi\in C^\infty_c(0,1)$ choose the initial radial amplitude
+\begin{equation}\label{data}
+ R(0)=h\,\e^{\ii aB/h}\chi .
+\end{equation}
+Then
+\begin{equation}\label{first}
+ h\pair{R(T)}{\D\psi}
+ =-a^2\int_0^1(B')^2\e^{-a^3(B')^2/3}\chi\psi\, r\dd+O(h).
+\end{equation}
+The expansion to arbitrary order is given in \eqref{expansion} below.
+\end{theorem}
+
+\begin{corollary}\label{gain}
+For each fixed $a>0$ and $L>0$, and all sufficiently small $\nu$, there
+are smooth real axisymmetric no-slip initial fields without swirl, of unit $L^2$ norm in the periodic
+pipe, supported on the two axial frequencies $\pm 2\pi/L$, such that
+\[
+ \norm{(S_\nu(a\nu^{-1/3})u(0))_r}_{L^2}\ge c\nu^{-1/3}.
+\]
+Here $c>0$ depends on $a$ and $L$ and not on $\nu$.
+In the infinite pipe, for any fixed $0<k_0<k_1<\infty$ and all sufficiently small $\nu$, there are real axisymmetric initial fields without swirl,
+of unit $L^2$ norm and with axial frequencies in $[k_0,k_1]\cup[-k_1,-k_0]$, that satisfy the same bound, with $c>0$ depending on $a,k_0,k_1$ and not on $\nu$.
+\end{corollary}
+
+\begin{proof}
+Take $\psi=\chi$ real and nonzero. The integral in \eqref{first} is bounded
+below by a positive constant on the band. Also $\norm{\D\chi}_{\Lp}$ is
+bounded above there. By \eqref{mode},
+\[
+ Z(0)=\e^{\ii aB/h}\left(-aV'\chi+\frac{\ii h}{k}(\chi'+\chi/r)\right).
+\]
+The initial kinetic norm is bounded above and away from zero.
+Add the conjugate mode to obtain real periodic fields and normalize.
+On the line multiply the positive-frequency data by a nonzero smooth
+envelope compactly supported in the interior of the interval, reflect by
+complex conjugation, and apply Plancherel before normalization.
+Indeed one may test the Fourier-transformed weak equation with a smooth
+frequency envelope times \eqref{mode} for a fixed radial core amplitude.
+Localization gives the modal equation almost everywhere in $k$, and
+uniqueness identifies the modal evolution. Both norms acquire the
+same factor from the absolute value of the initial envelope.
+\end{proof}
+
+The radial clause of \cite[Conjecture~6.2]{Goel} asks for a uniform
+prefactor on the radial output from full $L^2$ data of zero axial mean.
+At $T$ the proposed exponential factor, with the constant $c_*>0$ of that conjecture, is
+$\exp(-c_*a\nu^{1/6}/\sqrt L)\to1$. Corollary~\ref{gain} excludes
+every radial prefactor $o(\nu^{-1/3})$ in front of this factor. The proposed
+$O(\nu^{-1/2})$ prefactor for the full velocity remains undecided.
+For nonzero $\chi$ the oscillations in \eqref{data} cost order $h^{-2}$ in the $H^2$ norm
+of the velocity, as is seen by differentiating $Z(0)$ twice.
+
+The scalar equation \eqref{vort} for the vorticity in the interior is the one of Chen, Wei and Zhang \cite[\S2.1]{CWZ}. New here
+are a localized test in reverse time, its dual estimate in the kinetic norm, and what follows from them, namely the
+sharp norm of each observation in Theorem~\ref{main} and the lower bound for the radial velocity at a prescribed time.
+The proof needs no boundary condition for the vorticity.
+
+In Section~\ref{sec:liftup} we compare this growth with the lift-up effect at zero axial frequency, in $z$-independent solutions
+of the full nonlinear equations. Proposition~\ref{streak} shows that solutions with initial data of size $C\nu$ can make an excursion of fixed $L^2$ size before they decay.
+During the preparation and submission of this manuscript, we learned that Ma \cite[remark before ``Task'']{Ma} had also
+observed this excursion. The scaling behind it is classical, and we include a short proof for comparison.
+This paper goes farther, since its main result is the growth of the radial velocity at nonzero axial frequency, a linear mechanism that the remark does not consider.
+In detail, Ma observes that for $z$-independent data of size $M\nu$ the equations no longer contain $\nu$ when they are written in the time $\nu t$.
+The excursion is therefore a fixed positive number, and for every $\beta<1$ stability fails for data of size $c_0\nu^\beta$ in $H^2$.
+The proof of Proposition~\ref{streak} adds an explicit estimate for the return to the laminar flow.
+Ma also asks whether data of size $o(\nu)$ in $H^2$ can trigger transition. Neither the remark nor the proposition answers this question.
+
+\section{A localized adjoint}
+
+Set $q=\D R=\ii k(\ii kR-Z')$, understood in distributions for kinetic
+data. This is $\ii k$ times the azimuthal vorticity amplitude.
+As in \cite[\S2.1, (2.2)]{CWZ}, in the open interval
+\begin{equation}\label{vort}
+ q_t=\nu\D q-\ii Bq .
+\end{equation}
+Indeed, on taking $\ii k$ times radial momentum minus the radial
+derivative of axial momentum, the extra shear terms sum to
+$2r(R'+R/r+\ii kZ)=0$. We require no wall value of $q$.
+The linear energy inequality gives
+\begin{equation}\label{energy}
+ \sup_{0\le t\le T}\norm{u(t)}_{\Hk}
+ +\sqrt{\nu}\,\norm{q}_{L^2(0,T;\Lp)}
+ \le C_{\Kt}\e^T\norm{u(0)}_{\Hk}.
+\end{equation}
+Indeed the energy production is at most
+$2\norm R_{\Lp}\norm Z_{\Lp}\le\norm u_{\Hk}^2$, and the dissipation
+controls $\nu\norm{Z'}_{\Lp}^2$. All these identities may first be used
+for smooth compactly supported initial amplitudes. The modal no-slip
+Stokes problem generates the evolution by a bounded perturbation at
+fixed $k$, and \eqref{energy} extends by density.
+
+Use the formal transpose with respect to the bilinear pairing.
+In reverse time let $P(\tau)$ solve
+\[
+ P_\tau=\nu\D P-\ii BP,\qquad P(0)=\psi ,
+\]
+using the Dirichlet realization of $-\D$ with form domain $\Vk$.
+Equivalently, use the scalar disk heat equation in angular order one,
+with the bounded potential $-\nu k^2-\ii B$. This auxiliary boundary
+condition serves only to construct tests in the interior.
+
+\begin{lemma}\label{cut}
+Choose $\zeta\in C^\infty_c(0,1)$ equal to one on a neighborhood of
+$\operatorname{supp}\psi$. For some $c>0$ and all sufficiently small $\nu$, with $c$ and the constant in $O$ depending only on $\psi$, $\zeta$, $\Kt$ and the range of $a$,
+\begin{equation}\label{observ}
+ \pair{R(T)}{\D\psi}
+ =\pair{R(0)}{\D(\zeta P(T))}
+ +O\bigl(\e^{-c/h^2}\norm{u(0)}_{\Hk}\bigr).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The case $\psi=0$ is immediate. Otherwise let $d$ be distance to the
+support of $\psi$, and let $d_0>0$ be a
+lower bound for $d$ on $\operatorname{supp}\zeta'$. For $Y=\e^{\alpha d}P$
+and $\alpha>0$ the real part of the weighted equation gives
+\[
+ \tfrac12\partial_\tau\norm{Y}_{\Lp}^2+\nu\norm{Y}_{\Vk}^2
+ =\nu\alpha^2\norm{d'Y}_{\Lp}^2 .
+\]
+This follows by testing with $\e^{2\alpha d}\overline P$ in the form
+identity. The potential is imaginary and $|d'|\le1$. Multiplying by
+$\e^{-2\nu\alpha^2\tau}$ gives bounds for the supremum of the weighted
+norm and the integral of the weighted form. In particular, with
+$E=\operatorname{supp}\zeta'$,
+\[
+ \norm{P}_{L^2_\tau\Lp(E)}+\norm{P'}_{L^2_\tau\Lp(E)}
+ \le C\bigl((1+\alpha)\sqrt T+\nu^{-1/2}\bigr)
+ \e^{-\alpha d_0+\nu\alpha^2T}\norm{\psi}_{\Lp}
+\]
+over $[0,T]$, where $P'$ denotes the radial derivative.
+Set $\alpha=d_0/(2\nu T)$. Pair \eqref{vort} with
+$\zeta P(T-t)$ and integrate in time. The residual is
+$\nu(2\zeta'P'+(\zeta''+\zeta'/r)P)$ evaluated at $T-t$.
+Its pairing with $q$ is bounded using \eqref{energy}, since
+$\exp(T-d_0^2/(4\nu T))$ absorbs every fixed power of $h^{-1}$
+and still decays as $\exp(-c/h^2)$. Both endpoint tests have compact
+support, so we move $\D$ onto them. The endpoint identity extends to
+all kinetic data by \eqref{kin} and continuity.
+\end{proof}
+
+\section{Expansion and norm of the observation}
+
+Write $F=2B'\partial_r+B''+B'/r$. For $s=h\tau$ define $A_j(s,r)$ by
+\begin{equation}\label{rec}
+ (\partial_s+s^2(B')^2)A_j=-\ii s F A_{j-1}+\D A_{j-2},
+ \qquad A_j(0,r)=\mathbf 1_{\{j=0\}}\psi(r),
+\end{equation}
+where $A_j=0$ for $j<0$. In particular
+$A_0=\exp(-s^3(B')^2/3)\psi$. Integration in $s$ shows inductively
+that the coefficients are smooth, supported in $\operatorname{supp}\psi$
+and uniformly bounded with every fixed number of derivatives for
+$0\le s\le a$.
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+For an integer $N\ge0$ set
+\[
+ P_N(\tau)=\e^{-\ii Bs/h}\sum_{j=0}^N h^j A_j(s),\qquad s=h\tau .
+\]
+Conjugation replaces $\D$ by
+$\D-\ii(s/h)F-(s/h)^2(B')^2$. By \eqref{rec} the residual is
+\[
+ E_N=(\partial_\tau-\nu\D+\ii B)P_N
+ =\e^{-\ii Bs/h} h^{N+2}
+ \bigl(\ii s F A_N-\D A_{N-1}-h\D A_N\bigr).
+\]
+The amplitude is bounded in $\Lp$ by $C_N h^{N+2}$. Differentiating
+the phase costs one power of $h^{-1}$, so $\norm{E_N}_{\Vk}\le C_N h^{N+1}$.
+Put $e=P-P_N$. Integrating the forcing $-E_N$ against the contraction
+semigroup gives $\sup_{\tau\le T}\norm e_{\Lp}\le C_Nh^{N+1}$.
+Testing the error equation against $-\D\overline e$ and taking real parts gives
+\[
+ \frac12\partial_\tau\norm e_{\Vk}^2
+ \le \bigl(\norm{B'}_\infty\norm e_{\Lp}+\norm{E_N}_{\Vk}\bigr)
+         \norm e_{\Vk}.
+\]
+Only the derivative falling on $B$ contributes from the imaginary
+potential. Since $e(0)=0$, integration yields
+$\sup_{\tau\le T}\norm e_{\Vk}\le C_N h^N$.
+
+By \eqref{kin}, integration by parts and equality in Cauchy--Schwarz,
+the functional $u(0)\mapsto\pair{R(0)}{\D f}$ for a compact smooth $f$
+has norm exactly $|k|\norm{f}_{\Vk}$. Take $R(0)$ proportional to
+$\overline f$ for equality. Since $P$ is smooth in the open interval at positive time, $\zeta(P-P_N)(T)$ is such a function $f$. As multiplication by $\zeta$ is bounded on
+$\Vk$ and $\zeta P_N=P_N$, Lemma~\ref{cut} now yields
+\begin{equation}\label{op}
+ \pair{R(T)}{\D\psi}
+ =\pair{R(0)}{\D P_N(T)}+O_N(h^N\norm{u(0)}_{\Hk}).
+\end{equation}
+For $N=0$, the leading term in $h\partial_r P_0(T)$ is
+$-\ii aB'\e^{-\ii aB/h} A_0(a)$. All other terms in the scaled form norm
+are $O(h)$ in $\Lp$, proving \eqref{sharp}.
+For \eqref{data}, move $\D$ onto $R(0)$ in \eqref{op}. The phases
+cancel, giving the promised expansion
+\begin{equation}\label{expansion}
+ h\pair{R(T)}{\D\psi}=
+ \sum_{j=0}^N h^j
+ \pair{-a^2(B')^2\chi+\ii ah F\chi+h^2\D\chi}{A_j(a)}
+ +O_N(h^{N+1}).
+\end{equation}
+Terms of total degree above $N$ in $h$ can be included in the remainder. Taking $N=0$ gives \eqref{first}.
+\end{proof}
+
+The shear removes the initial radial oscillations, which is the Orr mechanism, and the factor $\exp(-a^3(B')^2/3)$
+measures the diffusion accumulated meanwhile. Formula
+\eqref{sharp} is sharp for each stated observation. These tests do not
+give an upper bound for the entire radial $L^2$ norm.
+
+\section{Comparison with lift-up at zero axial frequency}\label{sec:liftup}
+
+We now allow angular dependence and impose axial independence.
+Kerswell \cite[(4.16)--(4.20), (4.24)]{Kerswell} describes the
+roll and streak mechanism, writing the full time-dependent perturbation
+equation in (4.16) and the steady streak balance in (4.24).
+See \cite[\S1.3, Proposition~1.3]{BGM} for the Couette counterpart.
+In \cite[Open Question~6.4]{Goel} we asked whether there are disturbances of size at most $\Rey^{-\beta'}$ that leave a fixed
+neighborhood of the laminar flow. For $\beta'<1$ there are, by the next proposition, if the initial size is measured in any fixed integer Sobolev
+norm and the escape in $L^2$. See also the remark of Ma discussed at the end of Section~\ref{sec:intro}.
+This argument does not settle the range $1<\beta'<3/2$.
+
+\begin{proposition}\label{streak}
+Fix $L>0$. There are positive constants $\rho,\tau_0,C_m$
+independent of $\nu$ such that for all sufficiently small $\nu>0$
+there are smooth real axially independent, divergence-free, no-slip
+initial perturbations of norm $C_m\nu$ in each $H^m$, $m=0,1,\ldots$,
+whose global strong solutions of the nonlinear perturbation equations satisfy
+\[
+ \norm{u(\tau_0/\nu)}_{L^2}>\rho,\qquad
+ \lim_{t\to\infty}\norm{u(t)}_{L^2}=0 .
+\]
+For strong solutions that do not depend on $z$, $\norm{u(0)}_{L^2}=o(\nu)$ implies $\sup_{t\ge0}\norm{u(t)}_{L^2}=o(1)$ as $\nu\downarrow0$.
+\end{proposition}
+\begin{proof}
+Add $(u\cdot\nabla)u$ to the left of \eqref{lin}. With $\tau=\nu t$
+write $u=(\nu b(x,\tau),w(x,\tau))$, $p=\nu^2\pi(x,\tau)$.
+The exact equations on the disk, with homogeneous Dirichlet data, are as follows. In the new variables they are the mean equations
+of \cite[\S5.1, (5.1)]{Goel} without the forcing by nonzero axial modes.
+\begin{align*}
+ b_\tau+b\cdot\nabla b-\Delta b+\nabla\pi&=0,\qquad \nabla\cdot b=0,\\
+ w_\tau+b\cdot\nabla w-\Delta w&=2x\cdot b .
+\end{align*}
+Choose $b_0=(-\partial_2\eta,\partial_1\eta)$ for a nonradial
+$\eta\in C^\infty_c(\mathbb D)$ and take $w_0=0$. The classical
+two-dimensional global strong solution theorem and linear parabolic
+theory give a global solution. The scalar heat integral gives
+$w(\tau)/\tau\to 2x\cdot b_0=-2\partial_\theta\eta\ne0$ in
+$L^2(\mathbb D)$ as $\tau\downarrow0$, by continuity of the source
+$2x\cdot b-b\cdot\nabla w$ at zero. Choose $\tau_0>0$ small and
+$0<\rho<\sqrt L\,\norm{w(\tau_0)}_{L^2(\mathbb D)}$.
+
+For arbitrary strong data in this class, let $\lambda_1$ be the
+first Dirichlet eigenvalue on the disk. Energy cancellation,
+Poincar\'e's inequality and the scalar source bound give, in disk norms,
+\[
+ \norm{b(\tau)}_2\le\e^{-\lambda_1\tau}\norm{b_0}_2,\qquad
+ \norm{w(\tau)}_2\le\e^{-\lambda_1\tau}
+       \bigl(\norm{w_0}_2+2\tau\norm{b_0}_2\bigr).
+\]
+These estimates imply both decay and the small-data assertion, since
+$b_0=u_\perp(0)/\nu$.
+\end{proof}
+
+For every fixed $\beta'<1$ we have $C_m\nu\le\nu^{\beta'}$ for sufficiently
+small $\nu$. The escape radius depends on the chosen roll and may shrink
+with its amplitude. This transient excursion does not establish sustained
+transition or decide the full three-dimensional $H^2$ threshold
+in \cite[Conjecture~6.1]{Goel}.
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{BGM}
+J.~Bedrossian, P.~Germain and N.~Masmoudi,
+\emph{Dynamics near the subcritical transition of the 3D Couette flow I:
+Below threshold case}, \href{https://arxiv.org/abs/1506.03720v1}{arXiv:1506.03720v1} (2015).
+\bibitem{CWZ}
+Q.~Chen, D.~Wei and Z.~Zhang,
+\emph{Linear stability of pipe Poiseuille flow at high Reynolds number regime},
+Comm. Pure Appl. Math. \textbf{76} (2023), 1868--1964.
+\href{https://arxiv.org/abs/1910.14245}{arXiv:1910.14245}.
+\bibitem{Goel}
+D.~Goel, \emph{Laminar 3D periodic pipe flow resists turbulence below
+a power-law threshold at high Reynolds number}, v2 (2026),
+\href{https://doi.org/10.5281/zenodo.25664026}{doi:10.5281/zenodo.25664026}.
+\bibitem{Kerswell}
+R.~R.~Kerswell, \emph{Recent progress in understanding the transition to
+turbulence in a pipe}, Nonlinearity \textbf{18} (2005), R17--R44.
+\bibitem{Ma}
+Y.~Ma, \emph{The transition threshold of Hagen--Poiseuille pipe flow: prove or disprove that perturbations of size
+$o(1/\mathrm{Re})$ in $H^2$ do not trigger transition}, Physics Commons, problem PC-90746 (December 23, 2026,
+updated December 25, 2026), \href{https://github.com/OpenRSI-Foundation/physics-commons/issues/5778}{GitHub issue 5778}.
+\bibitem{MT}
+A.~Meseguer and L.~N.~Trefethen,
+\emph{Linearized pipe flow to Reynolds number $10^7$},
+J. Comput. Phys. \textbf{186} (2003), 178--197.
+\bibitem{SH}
+P.~J.~Schmid and D.~S.~Henningson,
+\emph{Optimal energy density growth in Hagen--Poiseuille flow},
+J. Fluid Mech. \textbf{277} (1994), 197--225.
+\href{https://doi.org/10.1017/S0022112094002739}{doi:10.1017/S0022112094002739}.
+\end{thebibliography}
+\end{document}
