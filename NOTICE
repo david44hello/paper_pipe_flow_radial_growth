@@ -1,0 +1,14 @@
+PipeRadialGrowth
+Copyright (C) Dave Goel 2026--now.
+
+All rights reserved for our own Lean sources and their documentation, see LICENSE.
+
+Third-party Lean sources included in this repository keep their own copyright and license terms:
+
+- `PipeRadialGrowth/External/FourierPlancherelL1L2.lean`:
+  Adapted from `https://github.com/ChironTheCentaur/rh-lab-tiny-patch-affine-layer-log-stability-3d/blob/89db72a08a25496bb35f4355230611b063c8d599/MathlibExt/Analysis/Scattering/FourierPlancherelL1L2.lean`.
+  Copyright (c) 2026 Skyler Niedzielski.
+  Included under the Apache License 2.0, see `licenses/Apache-2.0.txt`.
+  Modified to add Lean 4.37.1 `module` / `public import` / `@[expose] public section` headers.
+  Provides the standalone Plancherel identity `integral_norm_sq_fourier_eq` connecting the `L¹` Fourier integral
+  to Mathlib's `L²` Fourier transform `MeasureTheory.Lp.fourierTransformₗᵢ` on `ℝ`.

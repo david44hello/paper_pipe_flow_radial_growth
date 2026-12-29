@@ -1,0 +1,20 @@
+{
+  "challenge_module": "PipeRadialGrowthChallenge",
+  "solution_module": "PipeRadialGrowthSolution",
+  "theorem_names": [
+    "PipeRadialGrowth.theorem_1_1_sharp_norm",
+    "PipeRadialGrowth.theorem_1_1_first_order",
+    "PipeRadialGrowth.theorem_1_1_expansion",
+    "PipeRadialGrowth.corollary_1_2_periodic",
+    "PipeRadialGrowth.corollary_1_2_infinite",
+    "PipeRadialGrowth.lemma_2_1_localized_adjoint",
+    "PipeRadialGrowth.proposition_4_1_excursion_decay",
+    "PipeRadialGrowth.proposition_4_1_small_data"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
